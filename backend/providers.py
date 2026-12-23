@@ -46,9 +46,35 @@ def vector_client():
     )
 
 
+@lru_cache(maxsize=1)
+def hosted_index():
+    from pinecone import Pinecone
+
+    return Pinecone(api_key=c.PINE).Index(c.INDEX)
+
+
+@lru_cache(maxsize=1)
+def role_vectors():
+    content = json.loads(
+        (c.ROOT / "backend" / "role_vectors.json").read_text(encoding="utf-8")
+    )
+    if content["model"] != c.EMBED:
+        raise ValueError("Wrong embedding model")
+    return content["roles"]
+
+
 def retrieve(query):
-    index, encoder = vector_client()
-    vector = encoder.encode(query, normalize_embeddings=True).tolist()
+    if c.env("VECTOR_MODE") == "precomputed":
+        from .catalog import match
+
+        role = match(query)
+        if role is None:
+            return []
+        vector = role_vectors()[role]
+        index = hosted_index()
+    else:
+        index, encoder = vector_client()
+        vector = encoder.encode(query, normalize_embeddings=True).tolist()
     rows = index.query(
         vector=vector, namespace=c.NAMESPACE, top_k=3, include_metadata=True
     )
