@@ -37,7 +37,7 @@ def main():
         (
             "Pinecone and embeddings",
             c.PINE,
-            lambda: bool(provider.retrieve("data analysis skills")),
+            lambda: bool(provider.retrieve("Data Analyst skills learning roadmap")),
         ),
     ]:
         if not enabled:
