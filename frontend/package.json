@@ -1,0 +1,28 @@
+{
+  "name": "pathfinder-ai",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.544.0",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.3.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "prettier": "^3.6.2"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "roles": {
+    "Frontend Developer": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Git",
+      "React",
+      "TypeScript",
+      "Accessibility",
+      "Testing",
+      "REST APIs",
+      "Performance"
+    ],
+    "Backend Developer": [
+      "Python",
+      "SQL",
+      "Git",
+      "REST APIs",
+      "Testing",
+      "Docker",
+      "Redis",
+      "Authentication",
+      "System design",
+      "CI/CD"
+    ],
+    "Full Stack Developer": [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "SQL",
+      "Git",
+      "REST APIs",
+      "Authentication",
+      "Testing",
+      "Docker"
+    ],
+    "Software Engineer": [
+      "Java",
+      "DSA",
+      "OOP",
+      "Git",
+      "SQL",
+      "REST APIs",
+      "Testing",
+      "Operating systems",
+      "System design",
+      "Networking"
+    ],
+    "Data Analyst": [
+      "Excel",
+      "SQL",
+      "Statistics",
+      "Python",
+      "Pandas",
+      "Power BI",
+      "Data visualization",
+      "Communication"
+    ],
+    "Data Scientist": [
+      "Python",
+      "SQL",
+      "Statistics",
+      "Pandas",
+      "NumPy",
+      "Machine learning",
+      "Scikit-learn",
+      "Data visualization",
+      "Experiment design"
+    ],
+    "ML Engineer": [
+      "Python",
+      "Statistics",
+      "Machine learning",
+      "PyTorch",
+      "Scikit-learn",
+      "Docker",
+      "MLOps",
+      "REST APIs",
+      "Testing"
+    ],
+    "AI Engineer": [
+      "Python",
+      "SQL",
+      "Machine learning",
+      "LLMs",
+      "RAG",
+      "Embeddings",
+      "Evaluation",
+      "REST APIs",
+      "Docker"
+    ],
+    "Data Engineer": [
+      "Python",
+      "SQL",
+      "Data modeling",
+      "ETL",
+      "Spark",
+      "Airflow",
+      "Docker",
+      "AWS",
+      "Testing"
+    ],
+    "DevOps Engineer": [
+      "Linux",
+      "Networking",
+      "Git",
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "CI/CD",
+      "AWS",
+      "Monitoring"
+    ],
+    "SOC Analyst": [
+      "Networking",
+      "Linux",
+      "SIEM",
+      "Incident response",
+      "Log analysis",
+      "Python",
+      "Windows",
+      "Communication"
+    ],
+    "Product Designer": [
+      "Figma",
+      "User research",
+      "Wireframing",
+      "Prototyping",
+      "Accessibility",
+      "Design systems",
+      "Usability testing"
+    ],
+    "Product Manager": [
+      "User research",
+      "Analytics",
+      "SQL",
+      "Prioritization",
+      "Communication",
+      "Experiment design",
+      "Agile"
+    ],
+    "Android Developer": [
+      "Kotlin",
+      "Git",
+      "Android",
+      "Jetpack Compose",
+      "REST APIs",
+      "Testing",
+      "SQL",
+      "Accessibility"
+    ]
+  },
+  "profile": {
+    "role": "Frontend Developer",
+    "skills": ["HTML", "CSS", "JavaScript", "Git", "React", "REST APIs"],
+    "background": "",
+    "jd": "",
+    "hours": 8,
+    "ai": false,
+    "context": ""
+  },
+  "plan": {
+    "role": "Frontend Developer",
+    "required": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Git",
+      "React",
+      "TypeScript",
+      "Accessibility",
+      "Testing",
+      "REST APIs",
+      "Performance"
+    ],
+    "skills": ["HTML", "CSS", "JavaScript", "Git", "React", "REST APIs"],
+    "missing": ["TypeScript", "Accessibility", "Testing", "Performance"],
+    "keywords": [],
+    "steps": [
+      {
+        "title": "Build your foundation",
+        "tasks": [
+          "Find a Frontend Developer posting. Highlight the work that calls for TypeScript and Accessibility.",
+          "Complete one guided exercise in TypeScript and Accessibility. Save your first attempt.",
+          "Recreate the exercise without notes and write down three mistakes."
+        ],
+        "start": 1,
+        "end": 2,
+        "hours": 12
+      },
+      {
+        "title": "Practice core skills",
+        "tasks": [
+          "Make three small examples using Testing, Performance. Compare the results.",
+          "Build a keyboard-only search box with a loading state, a retry action and a useful empty result. Check the tab order by hand.",
+          "Ask a peer to try it. Fix one issue and record the change."
+        ],
+        "start": 3,
+        "end": 4,
+        "hours": 14
+      },
+      {
+        "title": "Ship a portfolio project",
+        "tasks": [
+          "Scope a responsive travel planner with saved trips, accessible search and offline feedback. Write three acceptance criteria.",
+          "Build the smallest version using TypeScript. Check it against all three criteria.",
+          "Publish a demo or walkthrough. Document one trade-off and a limitation."
+        ],
+        "start": 5,
+        "end": 7,
+        "hours": 18
+      },
+      {
+        "title": "Prepare for interviews",
+        "tasks": [
+          "Write two r\u00e9sum\u00e9 bullets linking your project to Frontend Developer responsibilities. Use only verified results.",
+          "Record a two-minute explanation of how you used TypeScript and Accessibility.",
+          "Run a mock interview, revise the weakest answer and tailor one application."
+        ],
+        "start": 8,
+        "end": 8,
+        "hours": 8
+      }
+    ],
+    "summary": "Start with TypeScript and Accessibility. Build a responsive travel planner with saved trips, accessible search and offline feedback.",
+    "resources": [
+      {
+        "title": "React Learn",
+        "url": "https://react.dev/learn"
+      },
+      {
+        "title": "Career planning tools",
+        "url": "https://www.careeronestop.org/ExploreCareers/explore-careers.aspx"
+      }
+    ],
+    "mode": "Guided",
+    "sources": [],
+    "warnings": []
+  }
+}

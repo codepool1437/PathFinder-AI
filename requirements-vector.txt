@@ -1,0 +1,4 @@
+# Optional only. Downloads a CPU embedding model on first use.
+-r requirements.txt
+pinecone>=7,<8
+sentence-transformers>=5,<6
