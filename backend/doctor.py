@@ -2,16 +2,25 @@
 
 import sys
 import uuid
+from functools import partial
 
 from . import config as c
 from . import providers as provider
 
 
-def groq():
+def completion(name):
     r = provider.generate(
-        "Reply with JSON containing ok set to true.", {"test": True}, True
+        "Reply with JSON containing ok set to true.", {"test": True}, True, only=name
     )
     return r.get("ok") is True
+
+
+def streaming(name):
+    return bool(
+        "".join(
+            provider.stream_answer("Reply with OK.", {"message": "Hello"}, only=name)
+        ).strip()
+    )
 
 
 def redis():
@@ -25,21 +34,47 @@ def redis():
 
 
 def main():
+    names = {"groq": "Groq", "gemini": "Gemini", "openrouter": "OpenRouter"}
+    print("AI order", " -> ".join(names[n] for n in provider.order()) or "Demo only")
+    for row in provider.status():
+        print(names[row["name"]], row["state"])
     if "--live" not in sys.argv:
         print(
             "Use --live to send test requests to configured providers. This can consume quota."
         )
         return
     failed = False
-    for name, enabled, test in [
-        ("Groq", c.GROQ, groq),
-        ("Upstash", c.REDIS or c.TOKEN, redis),
-        (
-            "Pinecone and embeddings",
-            c.PINE,
-            lambda: bool(provider.retrieve("Data Analyst skills learning roadmap")),
-        ),
-    ]:
+    checks = []
+    for key in provider.order():
+        if key == "openrouter" and c.OPENROUTER and not provider.configured(key):
+            print("OpenRouter blocked. Use OPENROUTER_MODEL=openrouter/free")
+            failed = True
+            continue
+        checks.append(
+            (names[key] + " JSON", provider.configured(key), partial(completion, key))
+        )
+        if "--stream" in sys.argv:
+            checks.append(
+                (
+                    names[key] + " streaming",
+                    provider.configured(key),
+                    partial(streaming, key),
+                )
+            )
+    if "--ai-only" not in sys.argv:
+        checks.extend(
+            [
+                ("Upstash", c.REDIS or c.TOKEN, redis),
+                (
+                    "Pinecone and embeddings",
+                    c.PINE,
+                    lambda: bool(
+                        provider.retrieve("Data Analyst skills learning roadmap")
+                    ),
+                ),
+            ]
+        )
+    for name, enabled, test in checks:
         if not enabled:
             print(name, "SKIPPED (not configured)")
             continue

@@ -2,7 +2,7 @@
 
 import re
 
-from . import config, providers
+from . import providers
 from .catalog import detect, unique
 from .state import ParsedCVInfo
 
@@ -58,13 +58,14 @@ def parse_cv(text, ai):
     )
     model = ParsedCVInfo()
     mode = "Demo"
-    if ai and config.GROQ:
+    if ai and providers.available():
         try:
             stripped = re.sub(r"\S+@\S+|https?://\S+|\+?\d[\d ()-]{8,}\d", " ", text)
             raw = providers.generate(
                 "Extract only stated facts. Return JSON string fields name, current_role, education (include grades and dates), skills (comma-separated), experience, projects (titles and results), certifications, goals, industries. Leave missing fields empty. No inferred goals or contact details.",
                 {"cv": stripped[:15000]},
                 True,
+                validate=ParsedCVInfo.model_validate,
             )
             model = ParsedCVInfo.model_validate(raw)
             if model.skills:

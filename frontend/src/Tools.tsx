@@ -323,7 +323,7 @@ export function Chat({
       update(messages.slice(-40));
       if (data.fallback)
         fail(
-          "AI did not respond. This answer came from Demo mode. Retry in a moment.",
+          "AI providers are temporarily unavailable. This is a Demo reply. Try again later.",
         );
       if (id && !data.saved)
         fail("Chat saved only in this browser. Redis is unavailable.");
@@ -545,8 +545,8 @@ export function Chat({
           ? "Recent messages also cached for 24 hours. "
           : "Chat stored in this browser. "}
         {ai
-          ? "Groq receives your question, recent chat, skills, roadmap and enabled context."
-          : "Enable Groq for free-form academic questions."}
+          ? "Your question, recent chat, skills, roadmap and shared context may go to Groq, Gemini or a free provider via OpenRouter."
+          : "Enable AI answers with a connected provider for free-form tutoring."}
       </small>
     </section>
   );

@@ -59,7 +59,8 @@ app.add_middleware(
 def health():
     return {
         "status": "ok",
-        "ai": bool(config.GROQ),
+        "ai": providers.available(),
+        "providers": providers.status(),
         "vectors": bool(config.PINE),
         "history": bool(config.REDIS and config.TOKEN),
         "roles": {name: value[0].split("|") for name, value in ROLES.items()},
@@ -122,7 +123,7 @@ def workspace(value):
 def chat(q: Question, x_workspace: str | None = Header(None)):
     mode = "Demo"
     result = offline(q)
-    if q.ai and config.GROQ and not unrelated(q.message):
+    if q.ai and providers.available() and not unrelated(q.message):
         try:
             result = providers.generate(
                 SYSTEM,
@@ -224,7 +225,7 @@ def roadmap_stream(profile: Profile):
 def chat_stream(q: Question, x_workspace: str | None = Header(None)):
     def events():
         answer = ""
-        if q.ai and config.GROQ and not unrelated(q.message):
+        if q.ai and providers.available() and not unrelated(q.message):
             try:
                 for text in providers.stream_answer(SYSTEM, chat_payload(q)):
                     part = text[: 6000 - len(answer)]
