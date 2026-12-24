@@ -41,3 +41,4 @@ yarn-error.log*
 ehthumbs.db
 Thumbs.db
 .ruff_cache/
+data/

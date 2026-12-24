@@ -153,9 +153,19 @@ def match(role):
         ("sde", "Software"),
         ("software developer", "Software"),
     ]:
-        if word in q:
+        if re.search(
+            r"\b"
+            + re.escape(word)
+            + {"front": "(?:end)?", "back": "(?:end)?", "cyber": "(?:security)?"}.get(
+                word, ""
+            )
+            + r"\b",
+            q,
+        ):
             return next(v for v in ROLES if v.startswith(title))
-    return next((v for v in ROLES if v.lower() in q), None)
+    return next(
+        (v for v in ROLES if re.search(r"\b" + re.escape(v.lower()) + r"\b", q)), None
+    )
 
 
 # Practice briefs pair a realistic failure case with an observable outcome.
@@ -175,3 +185,86 @@ LABS = {
     "Product Manager": "Interview three potential users. Rank their pain points and define one success metric and one guardrail for a proposed change.",
     "Android Developer": "Test an offline edit across device rotation and a restart. Reconnect and verify that it syncs exactly once.",
 }
+
+for skill in [
+    "XGBoost",
+    "Transformers",
+    "Wav2Vec2",
+    "YOLO",
+    "OpenCV",
+    "Computer vision",
+    "Roboflow",
+    "Librosa",
+    "MySQL",
+    "Hugging Face BGE",
+    "Pinecone",
+    "LangChain",
+    "LangGraph",
+    "Streamlit",
+    "GitHub",
+    "GitHub Actions",
+    "GitHub Copilot",
+    "BoT-SORT",
+    "ReID",
+    "Llama 3.3 70B",
+    "CCNA",
+    "Vite",
+    "DBMS",
+    "Data cleaning",
+    "Feature extraction",
+    "Model training",
+    "Data curation",
+    "CLI",
+    "Jupyter",
+    "Keras",
+    "PowerPoint",
+    "Matplotlib",
+    "Seaborn",
+    "Flask",
+    "Jenkins",
+    "Microservices",
+    "Bash",
+    "HTML",
+    "CSS",
+    "React",
+    "Vue.js",
+    "Ruby",
+    "PHP",
+    "Django REST Framework",
+    "Cassandra",
+    "Kafka",
+    "Elasticsearch",
+    "Selenium",
+    "Jest",
+    "GraphQL",
+    "Cypress",
+    "Google Analytics",
+    "WordPress",
+    "Spring",
+    "JDBC",
+    "Scala",
+    "Snowflake",
+    "Databricks",
+    "Looker",
+    "Postman",
+    "Kubernetes",
+    "Figma",
+    "Google Sheets",
+    "Golang",
+]:
+    KNOWN[skill.casefold()] = skill
+KNOWN.update(
+    {
+        "object-oriented programming": "OOP",
+        "yolov12": "YOLO",
+        "yolov12n": "YOLO",
+        "data structures & algorithms": "DSA",
+        "data structures and algorithms": "DSA",
+        "linux/cli": "Linux",
+        "golang": "Go",
+        "fast api": "FastAPI",
+        "restful apis": "REST APIs",
+        "continuous integration": "CI/CD",
+        "amazon web services": "AWS",
+    }
+)

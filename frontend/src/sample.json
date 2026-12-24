@@ -154,7 +154,14 @@
   },
   "profile": {
     "role": "Frontend Developer",
-    "skills": ["HTML", "CSS", "JavaScript", "Git", "React", "REST APIs"],
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Git",
+      "React",
+      "REST APIs"
+    ],
     "background": "",
     "jd": "",
     "hours": 8,
@@ -175,16 +182,28 @@
       "REST APIs",
       "Performance"
     ],
-    "skills": ["HTML", "CSS", "JavaScript", "Git", "React", "REST APIs"],
-    "missing": ["TypeScript", "Accessibility", "Testing", "Performance"],
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Git",
+      "React",
+      "REST APIs"
+    ],
+    "missing": [
+      "TypeScript",
+      "Accessibility",
+      "Testing",
+      "Performance"
+    ],
     "keywords": [],
     "steps": [
       {
         "title": "Build your foundation",
         "tasks": [
           "Find a Frontend Developer posting. Highlight the work that calls for TypeScript and Accessibility.",
-          "Complete one guided exercise in TypeScript and Accessibility. Save your first attempt.",
-          "Recreate the exercise without notes and write down three mistakes."
+          "Complete one practice exercise in TypeScript and Accessibility. Save your first attempt.",
+          "Start with responsive semantic HTML, focus management and component state. Test keyboard navigation, empty results and network errors before optimizing rendering. Compare a measured load trace before and after one change."
         ],
         "start": 1,
         "end": 2,
@@ -224,7 +243,9 @@
         "hours": 8
       }
     ],
-    "summary": "Start with TypeScript and Accessibility. Build a responsive travel planner with saved trips, accessible search and offline feedback.",
+    "summary": "52 hours of work over 8 weeks at up to 8 hours per week. Start with TypeScript and Accessibility. Build a responsive travel planner with saved trips, accessible search and offline feedback.",
+    "totalHours": 52,
+    "guide": "Start with responsive semantic HTML, focus management and component state. Test keyboard navigation, empty results and network errors before optimizing rendering. Compare a measured load trace before and after one change.",
     "resources": [
       {
         "title": "React Learn",
@@ -235,8 +256,10 @@
         "url": "https://www.careeronestop.org/ExploreCareers/explore-careers.aspx"
       }
     ],
-    "mode": "Guided",
-    "sources": [],
+    "mode": "Demo",
+    "sources": [
+      "Frontend Developer \u00b7 PathFinder study guide"
+    ],
     "warnings": []
   }
 }

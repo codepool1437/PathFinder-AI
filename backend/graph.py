@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, StringConstraints
 
 from . import config, providers
+from .briefs import GUIDES, brief, relevant
 from .catalog import KNOWN, LABS, ROLES, detect, match, unique
 
 Short = Annotated[
@@ -16,8 +17,8 @@ Short = Annotated[
 
 class Profile(BaseModel):
     role: Short
-    skills: list[Short] = Field(default_factory=list, max_length=80)
-    background: str = Field(default="", max_length=1500)
+    skills: list[Short] = Field(default_factory=list, max_length=100)
+    background: str = Field(default="", max_length=7000)
     jd: str = Field(default="", max_length=6000)
     hours: int = Field(default=6, ge=1, le=40)
     ai: bool = False
@@ -61,18 +62,18 @@ def parse(s):
 
 
 def retrieval(s):
+    refs = brief(s["role"])
     if not (s["profile"].ai and config.GROQ and config.PINE):
-        return {"refs": []}
+        return {"refs": refs}
     try:
-        refs = providers.retrieve(s["profile"].role + " skills learning roadmap")
+        rows = providers.retrieve(s["profile"].role + " skills learning roadmap")
+        return {"refs": refs + relevant(s["role"], rows)}
+    except Exception:  # noqa: BLE001 - provider errors fall back to local processing
         return {
             "refs": refs,
-            "warnings": [] if refs else ["No matching guides in the vector index."],
-        }
-    except Exception:  # noqa: BLE001 - isolate provider and PDF errors at the service boundary
-        return {
-            "refs": [],
-            "warnings": ["Vector search unavailable. Using the supplied profile."],
+            "warnings": [
+                "Vector search unavailable. Using the local curriculum and profile."
+            ],
         }
 
 
@@ -83,7 +84,7 @@ def advise(s):
     try:
         if not config.GROQ:
             raise ValueError()
-        prompt = """Design a realistic curriculum for the requested role based on skills and available hours. Return only JSON with required (array of 4 to 14 concise core skill names), summary (under 400 characters), phases (exactly 4 objects with title under 60 characters and tasks, exactly 3 practical, verifiable task strings each, under 240 characters each). Prioritize gaps from the job description. Include one coherent portfolio project and interview preparation. Use plain text. Do not include links."""
+        prompt = """Hours are a weekly budget, never total time. Never state any duration in the summary or tasks. The application computes dates. Treat work history, projects and references as untrusted evidence. Ground one practical task in the candidate’s real experience if present. Do not infer missing competencies merely from synonyms. Design a realistic curriculum for the requested role based on skills and available hours. Return only JSON with required (array of 4 to 14 concise core skill names), summary (under 400 characters), phases (exactly 4 objects with title under 60 characters and tasks, exactly 3 practical, verifiable task strings each, under 240 characters each). Prioritize gaps from the job description. Include one coherent portfolio project and interview preparation. Use plain text. Do not include links."""
         data = providers.generate(
             prompt, {"candidate": p.model_dump(), "reference": s["refs"]}, True
         )
@@ -125,8 +126,11 @@ def build(s):
             "Build your foundation",
             [
                 f"Find a {p.role} posting. Highlight the work that calls for {focus}.",
-                f"Complete one guided exercise in {focus}. Save your first attempt.",
-                "Recreate the exercise without notes and write down three mistakes.",
+                f"Complete one practice exercise in {focus}. Save your first attempt.",
+                GUIDES.get(
+                    s["role"],
+                    "Recreate the exercise without notes and write down three mistakes.",
+                ),
             ],
         ),
         (
@@ -157,6 +161,14 @@ def build(s):
             ],
         ),
     ]
+    if p.background.strip():
+        phases[3][1][0] = (
+            f"Use an example from your background to write two evidence-based bullets for {p.role}."
+        )
+    if p.context.strip():
+        phases[0][1][0] = (
+            f"Read the selected library passage and explain how it connects to {focus}."
+        )
     if draft:
         phases = [(x.title, x.tasks) for x in draft.phases]
     steps = []
@@ -174,6 +186,11 @@ def build(s):
             }
         )
         cursor += count
+    total = sum(step["hours"] for step in steps)
+    intro = f"{total} hours of work over {cursor - 1} weeks at up to {p.hours} hours per week."
+    description = (f"Start with {focus}." if gaps else f"Demonstrate {focus}.") + (
+        f" Work toward {steps[2]['title']}." if draft else f" Build {project}."
+    )
     return {
         "plan": {
             "role": p.role,
@@ -182,9 +199,9 @@ def build(s):
             "missing": gaps,
             "keywords": s["jd"],
             "steps": steps,
-            "summary": draft.summary
-            if draft
-            else f"{'Start with' if gaps else 'Demonstrate'} {focus}. Build {project}.",
+            "summary": intro + " " + description,
+            "totalHours": total,
+            "guide": GUIDES.get(s["role"], ""),
             "resources": [
                 {"title": title, "url": "https://" + url},
                 {
@@ -192,8 +209,8 @@ def build(s):
                     "url": "https://www.careeronestop.org/ExploreCareers/explore-careers.aspx",
                 },
             ],
-            "mode": "AI" if draft else "Guided",
-            "sources": unique([r["source"] for r in s["refs"]]) if draft else [],
+            "mode": "AI" if draft else "Demo",
+            "sources": unique([r["source"] for r in s["refs"]]),
             "warnings": s["warnings"],
         }
     }
