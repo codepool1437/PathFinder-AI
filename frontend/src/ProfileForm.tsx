@@ -210,13 +210,13 @@ export default function ProfileForm({
               checked={form.ai}
               onChange={(e) => set({ ...form, ai: e.target.checked })}
             />
-            Use Groq AI for résumé import and planning
+            Use AI for résumé import and planning
           </label>
           <small>
             {!available
               ? "Demo mode · AI provider unavailable. All planning tools still work."
               : form.ai
-                ? "Groq can process your résumé text, profile and selected excerpts. Remove sensitive details first."
+                ? "Your résumé, profile and selected excerpts may be sent to Groq, Google Gemini or a free model provider via OpenRouter on retry. Remove private details first."
                 : "Demo mode · All tools are available. Use the advisor separately for AI tutoring."}
           </small>
         </div>

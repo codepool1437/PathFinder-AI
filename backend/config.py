@@ -27,3 +27,9 @@ ORIGINS = [
         "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
     ).split(",")
 ]
+
+GEMINI = env("GEMINI_API_KEY")
+GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.1-flash-lite")
+OPENROUTER = env("OPENROUTER_API_KEY")
+OPENROUTER_MODEL = env("OPENROUTER_MODEL", "openrouter/free")
+ORDER = env("AI_PROVIDER_ORDER", "groq,gemini,openrouter")

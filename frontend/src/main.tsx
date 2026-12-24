@@ -71,6 +71,7 @@ function App() {
     [collapsed, fold] = useState(false);
   const [online, status] = useState<{
     ai: boolean;
+    providers?: { name: string; state: string }[];
     history: boolean;
     vectors: boolean;
   } | null>();
@@ -367,7 +368,7 @@ function App() {
             {sample
               ? "Exploring a sample plan"
               : p.mode === "AI"
-                ? "Personalized with Groq"
+                ? "Personalized with AI"
                 : "Based on skill matching"}
           </p>
         </div>
@@ -677,7 +678,7 @@ function App() {
                   Configuration only. Credentials are checked when a service
                   runs.
                 </p>
-                {["Groq AI", "Pinecone retrieval", "Upstash history"].map(
+                {["AI advisor", "Pinecone retrieval", "Upstash history"].map(
                   (label, i) => (
                     <article className="row" key={label}>
                       {label}
@@ -690,6 +691,29 @@ function App() {
                       </b>
                     </article>
                   ),
+                )}
+                {!!online?.providers?.length && (
+                  <>
+                    <h3>AI fallback order</h3>
+                    <p>
+                      When a service is unavailable, your request may go to the
+                      next enabled provider. OpenRouter selects a free model
+                      hosted by a third party.
+                    </p>
+                    {online.providers.map(({ name, state }, index) => (
+                      <article key={name} className="row">
+                        <span>
+                          {index + 1}.{" "}
+                          {name === "openrouter"
+                            ? "OpenRouter Free"
+                            : name === "gemini"
+                              ? "Gemini"
+                              : "Groq"}
+                        </span>
+                        <b>{state}</b>
+                      </article>
+                    ))}
+                  </>
                 )}
                 {online?.history && (
                   <label className="check">

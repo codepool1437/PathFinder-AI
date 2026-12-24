@@ -2,6 +2,10 @@
 
 A career planning workspace built with FastAPI, LangGraph, React and TypeScript. Developed from the [PathFinder-AI team project](https://github.com/isha0601/PathFinder-AI). This edition adds an interactive sample plan, progress tracking, gap comparisons, document search and optional AI guidance.
 
+## AI providers
+
+See [UPDATE.md](UPDATE.md) for automatic failover, privacy, billing checks and local diagnostics. Keep secrets on the backend.
+
 ## Local development
 
 Use Python 3.12 and Node 22.12+ or 24. Create a Python virtual environment and activate it. Copy .env.example to .env, keep credentials private and start with no keys for the Demo planner.
@@ -11,7 +15,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn backend.main:app --port 8000
 ~~~
 
-In a second terminal run npm ci and npm run dev from frontend. Open http://127.0.0.1:5173. AI answers are available on sample and personal plans when Groq is configured. Enable AI separately for résumé extraction and roadmap generation. Optional Upstash history can be enabled in Settings. Plans and PDF excerpts are saved in this browser profile. Avoid sharing sensitive documents. The Demo planner uses role checklists, not predictions of hiring outcomes.
+In a second terminal run npm ci and npm run dev from frontend. Open http://127.0.0.1:5173. AI answers are available on sample and personal plans when an AI provider is configured. Enable AI separately for résumé extraction and roadmap generation. Optional Upstash history can be enabled in Settings. Plans and PDF excerpts are saved in this browser profile. Avoid sharing sensitive documents. The Demo planner uses role checklists, not predictions of hiring outcomes.
 
 ## Render and Vercel
 

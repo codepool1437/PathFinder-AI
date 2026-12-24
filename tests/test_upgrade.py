@@ -16,7 +16,16 @@ from backend.resume import parse_cv
 
 class Upgrade(unittest.TestCase):
     def setUp(self):
-        flags = patch.multiple(config, GROQ="fake", PINE="", TOKEN="", REDIS="")
+        flags = patch.multiple(
+            config,
+            ORDER="groq",
+            GEMINI="",
+            OPENROUTER="",
+            GROQ="fake",
+            PINE="",
+            TOKEN="",
+            REDIS="",
+        )
         flags.start()
         self.addCleanup(flags.stop)
         self.client = TestClient(app, client=("study-fixture", 123))

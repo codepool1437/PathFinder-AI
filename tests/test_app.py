@@ -13,7 +13,16 @@ from backend.main import app
 
 class Planner(unittest.TestCase):
     def setUp(self):
-        config_patch = patch.multiple(config, GROQ="", PINE="", REDIS="", TOKEN="")
+        config_patch = patch.multiple(
+            config,
+            ORDER="groq",
+            GEMINI="",
+            OPENROUTER="",
+            GROQ="",
+            PINE="",
+            REDIS="",
+            TOKEN="",
+        )
         config_patch.start()
         self.addCleanup(config_patch.stop)
         self.client = TestClient(app, client=(str(uuid.uuid4()), 50))
