@@ -4,6 +4,8 @@ from hashlib import sha256
 
 from pypdf import PdfReader
 
+from .briefs import GUIDES
+from .catalog import LABS
 from .config import NAMESPACE, ROOT
 from .providers import vector_client
 
@@ -16,7 +18,14 @@ FILES = [
 
 
 def chunks():
+    for role, section in GUIDES.items():
+        yield {
+            "source": "PathFinder:" + role,
+            "text": role + " — " + section + " " + LABS[role],
+        }
     for name in FILES:
+        if not (ROOT / "data" / name).is_file():
+            continue
         for number, page in enumerate(PdfReader(ROOT / "data" / name).pages, 1):
             text = " ".join((page.extract_text() or "").split())
             for i in range(0, len(text), 800):

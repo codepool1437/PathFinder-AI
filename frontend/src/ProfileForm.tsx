@@ -1,8 +1,12 @@
-import { useState } from "react";
+import JourneyMotion from "./JourneyMotion";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, FileUp, LoaderCircle, X } from "lucide-react";
 import {
   roles,
-  api,
+  events,
+  pause,
+  reduced,
+  type Plan,
   extract,
   context,
   type Doc,
@@ -26,6 +30,30 @@ export default function ProfileForm({
     [error, fail] = useState(""),
     [message, tell] = useState("");
   const [useDocs, include] = useState(false);
+  const [review, setReview] = useState<Record<string, string>>({});
+  const [stage, setStage] = useState(-1);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  function cancel() {
+    request.current?.abort();
+    setStage(-1);
+    wait("");
+  }
+  const fields: Record<string, string> = {
+    current_role: "Current role",
+    education: "Education & grades",
+    experience: "Experience",
+    projects: "Projects",
+    certifications: "Certifications",
+    goals: "Career objectives",
+    industries: "Industries",
+  };
+  const sections = Object.entries(review)
+    .filter(([, v]) => v.trim())
+    .map(([k, v]) => fields[k] + " — " + v.trim());
+  const background = [...sections, form.background.trim()]
+    .filter(Boolean)
+    .join("\n");
   const list = Array.from(
     new Set(
       skills
@@ -52,12 +80,14 @@ export default function ProfileForm({
         ...form,
         name: (cv.name || form.name).slice(0, 50),
         background:
-          [cv.education, cv.experience]
-            .filter(Boolean)
-            .join(" ")
-            .slice(0, 1500) || form.background,
+          form.background === start.background && start.background
+            ? ""
+            : form.background,
       });
-      if (cv.skills) change([...list, cv.skills].join(", "));
+      setReview(
+        Object.fromEntries(Object.keys(fields).map((k) => [k, cv[k] || ""])),
+      );
+      if (cv.skills) change(cv.skills);
       tell(
         result.mode +
           " extraction · " +
@@ -78,18 +108,47 @@ export default function ProfileForm({
       name: form.name.trim(),
       role: form.role.trim(),
       skills: list,
+      background,
       context: "",
     };
+    if (list.length > 100 || list.some((x) => x.length > 75))
+      return fail(
+        "Use up to 100 comma-separated skills, each 75 characters or fewer.",
+      );
+    if (background.length > 7000)
+      return fail("Shorten your résumé details to 7,000 characters.");
     if (!profile.role) return fail("Enter a target role.");
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+    setStage(0);
     wait("Building your roadmap…");
     fail("");
     try {
       const { name, ...payload } = profile;
-      const plan = await api("analyze-profile", {
-        ...payload,
-        context:
-          useDocs && form.ai ? context(docs, form.role + " " + skills) : "",
-      });
+      const plan = await events<Plan>(
+        "analyze-profile",
+        {
+          ...payload,
+          context: useDocs ? context(docs, form.role + " " + skills) : "",
+        },
+        signal,
+        async ({ stage }) => {
+          const index = [
+            "profile_parser",
+            "reference_search",
+            "career_coach",
+            "curriculum",
+          ].indexOf(stage || "");
+          if (index < 0 || signal.aborted) return;
+          if (!reduced()) await pause(540);
+          if (index < 3 && !signal.aborted) setStage(index + 1);
+        },
+      );
+      if (signal.aborted) return;
+      setStage(4);
+      await pause(reduced() ? 420 : 900);
+      if (signal.aborted) return;
       create({
         id: crypto.randomUUID(),
         profile,
@@ -99,9 +158,12 @@ export default function ProfileForm({
         notes: {},
       });
     } catch (e) {
-      fail(String(e));
+      if (!signal.aborted) fail(String(e));
     } finally {
-      wait("");
+      if (!signal.aborted) {
+        setStage(-1);
+        wait("");
+      }
     }
   }
   return (
@@ -112,6 +174,9 @@ export default function ProfileForm({
         submit();
       }}
     >
+      {stage >= 0 && (
+        <JourneyMotion count={stage} role={form.role} cancel={cancel} />
+      )}
       <fieldset disabled={!!busy}>
         <div className="row wrap">
           <div>
@@ -134,10 +199,54 @@ export default function ProfileForm({
           </label>
         </div>
         <small>
-          PDFs are processed by the server without saving the file. Maximum 5
-          MB, 35 pages.
+          Import replaces the listed skills. PDFs are processed by the server
+          without saving the file. Maximum 5 MB, 35 pages.
         </small>
+        <div className="modebox">
+          <label className="check">
+            <input
+              type="checkbox"
+              disabled={!available}
+              checked={form.ai}
+              onChange={(e) => set({ ...form, ai: e.target.checked })}
+            />
+            Use Groq AI for résumé import and planning
+          </label>
+          <small>
+            {!available
+              ? "Demo mode · AI provider unavailable. All planning tools still work."
+              : form.ai
+                ? "Groq can process your résumé text, profile and selected excerpts. Remove sensitive details first."
+                : "Demo mode · All tools are available. Use the advisor separately for AI tutoring."}
+          </small>
+        </div>
         {message && <p role="status">{message}</p>}
+        {!!Object.keys(review).length && (
+          <details open className="review">
+            <summary>Review résumé details</summary>
+            <p>
+              Check the original sections and correct any mistakes. Leave fields
+              blank to omit them.
+            </p>
+            {Object.entries(fields).map(([k, label]) => (
+              <label key={k}>
+                {label}
+                <textarea
+                  aria-label={label}
+                  rows={Math.max(
+                    1,
+                    Math.min(7, Math.ceil(review[k].length / 95)),
+                  )}
+                  placeholder="Not provided"
+                  value={review[k]}
+                  onChange={(e) =>
+                    setReview({ ...review, [k]: e.target.value })
+                  }
+                />
+              </label>
+            ))}
+          </details>
+        )}
         <div className="pair">
           <label>
             Display name
@@ -188,7 +297,10 @@ export default function ProfileForm({
           />
         </label>
         <div className="pills">
-          {(roles[form.role] || list).map((x) => (
+          {(Object.prototype.hasOwnProperty.call(roles, form.role)
+            ? roles[form.role]
+            : list
+          ).map((x) => (
             <button
               type="button"
               key={x}
@@ -221,52 +333,28 @@ export default function ProfileForm({
             onChange={(e) => set({ ...form, jd: e.target.value })}
           />
         </label>
-        {available ? (
-          <>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.ai}
-                onChange={(e) => set({ ...form, ai: e.target.checked })}
-              />
-              Use Groq AI for this plan and advisor
-            </label>
-            <small>
-              When enabled, profile details, uploaded résumé text, messages and
-              selected excerpts may be sent to Groq. Remove sensitive
-              information first.
-            </small>
-            {form.ai && (
-              <>
-                <label>
-                  Education, experience and goals
-                  <textarea
-                    maxLength={1500}
-                    rows={3}
-                    value={form.background}
-                    onChange={(e) =>
-                      set({ ...form, background: e.target.value })
-                    }
-                  />
-                </label>
-                {!!docs.length && (
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={useDocs}
-                      onChange={(e) => include(e.target.checked)}
-                    />
-                    Include relevant library passages in planning
-                  </label>
-                )}
-              </>
-            )}
-          </>
-        ) : (
-          <p className="notice">
-            Guided mode · Choose a listed role for the most specific plan. AI is
-            currently unavailable.
-          </p>
+        <label>
+          Background, coursework or goals
+          <textarea
+            rows={3}
+            maxLength={7000}
+            value={form.background}
+            onChange={(e) => set({ ...form, background: e.target.value })}
+          />
+        </label>
+        <small>
+          {background.length.toLocaleString()} / 7,000 characters including
+          imported sections
+        </small>
+        {!!docs.length && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={useDocs}
+              onChange={(e) => include(e.target.checked)}
+            />
+            Include relevant library passages in planning
+          </label>
         )}
         <small>
           Each new plan is saved separately in this browser. Your existing

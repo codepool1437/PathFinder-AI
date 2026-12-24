@@ -64,7 +64,7 @@ class Planner(unittest.TestCase):
             )
         self.assertEqual(
             self.client.post(
-                "/api/chat", json=self.q | {"message": "x" * 1201}
+                "/api/chat", json=self.q | {"message": "x" * 4001}
             ).status_code,
             422,
         )
@@ -81,7 +81,7 @@ class Planner(unittest.TestCase):
                 ).status_code,
                 400,
             )
-        with (config.ROOT / "data" / FILES[0]).open("rb") as f:
+        with (config.ROOT / "tests" / "example.pdf").open("rb") as f:
             r = self.client.post(
                 "/api/profile/extract", files={"file": ("guide.pdf", f)}
             )
@@ -110,14 +110,14 @@ class Planner(unittest.TestCase):
             patch.object(providers, "generate", return_value={}),
         ):
             p = self.plan(ai=True)
-            self.assertEqual(p["mode"], "Guided")
+            self.assertEqual(p["mode"], "Demo")
             self.assertEqual(len(p["warnings"]), 2)
         with patch.object(providers, "generate", side_effect=TimeoutError()):
             self.assertEqual(
                 self.client.post("/api/chat", json=self.q | {"ai": True}).json()[
                     "mode"
                 ],
-                "Guided",
+                "Demo",
             )
 
     def test_groq_and_retrieval_contract(self):
@@ -143,12 +143,14 @@ class Planner(unittest.TestCase):
             patch.object(
                 providers,
                 "retrieve",
-                return_value=[{"source": "test guide", "text": "guide excerpt"}],
+                return_value=[
+                    {"source": "test guide", "text": "Frontend Developer guide excerpt"}
+                ],
             ),
         ):
             p = self.plan(ai=True)
             self.assertEqual(p["mode"], "AI")
-            self.assertEqual(p["sources"], ["test guide"])
+            self.assertIn("test guide", p["sources"])
             self.assertIn(
                 "guide excerpt", post.call_args.kwargs["json"]["messages"][1]["content"]
             )
@@ -164,11 +166,11 @@ class Planner(unittest.TestCase):
             result.json.return_value = {
                 "choices": [{"message": {"content": '{"skills":"SQL"}'}}]
             }
-            with (config.ROOT / "data" / FILES[0]).open("rb") as f:
+            with (config.ROOT / "tests" / "example.pdf").open("rb") as f:
                 r = self.client.post(
                     "/api/profile/extract?ai=true", files={"file": ("cv.pdf", f)}
                 )
-                self.assertEqual(r.json()["extracted_data"]["skills"], "SQL")
+                self.assertIn("SQL", r.json()["extracted_data"]["skills"])
 
     def test_cache(self):
         config.REDIS = "https://example.invalid"

@@ -42,10 +42,43 @@ export const initial: Space = {
 };
 export const blank: Profile = { ...sample.profile, name: "", skills: [] };
 export const key = "pathfinder:studio:2";
+export function chatKey(j: Journey) {
+  if (j.id !== "sample") return j.id;
+  const k = key + ":demo-chat";
+  try {
+    let token = localStorage.getItem(k);
+    if (!token) {
+      token = crypto.randomUUID();
+      localStorage.setItem(k, token);
+    }
+    return token;
+  } catch {
+    return undefined;
+  }
+}
 export function load(): Space {
   try {
     const raw = localStorage.getItem(key);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const space: Space = JSON.parse(raw);
+      if (!space.saved?.[space.index]) return initial;
+      for (const j of space.saved) {
+        if (j.id === "sample") j.plan = initial.saved[0].plan;
+        if (j.plan.mode === "Guided") j.plan.mode = "Demo";
+        if (!j.plan.totalHours) {
+          j.plan.totalHours = j.plan.steps.reduce((a, b) => a + b.hours, 0);
+          j.plan.summary =
+            j.plan.totalHours +
+            " hours of work over " +
+            j.plan.steps[3].end +
+            " weeks at up to " +
+            j.profile.hours +
+            " hours per week.";
+        }
+        for (const m of j.messages) if (m.mode === "Guided") m.mode = "Demo";
+      }
+      return space;
+    }
   } catch {}
   return initial;
 }
@@ -175,4 +208,68 @@ export function calendar(j: Journey) {
     "text/calendar",
     "PathFinder.ics",
   );
+}
+
+export const reduced = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const pause = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+export async function events<T>(
+  path: string,
+  data: object,
+  signal: AbortSignal,
+  onUpdate: (row: { stage?: string; delta?: string }) => void | Promise<void>,
+  id?: string,
+): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (id) headers["X-Workspace"] = id;
+  const res = await fetch(base + "/api/" + path + "/stream", {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(110000)]),
+  });
+  if (res.status === 404 || res.status === 405) {
+    const value = await api(path, data, id);
+    if (path === "analyze-profile")
+      for (const stage of [
+        "profile_parser",
+        "reference_search",
+        "career_coach",
+        "curriculum",
+      ])
+        await onUpdate({ stage });
+    else await onUpdate({ delta: value.response });
+    return value;
+  }
+  if (!res.ok || !res.body) {
+    const info = await res.json().catch(() => ({}));
+    throw Error(
+      typeof info.detail === "string"
+        ? info.detail
+        : info.detail?.[0]?.msg || "Request failed. Please try again.",
+    );
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      buffer += value || "";
+      const lines = buffer.split("\n");
+      buffer = done ? "" : lines.pop()!;
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const row = JSON.parse(line);
+        if (row.error) throw Error(row.error);
+        if (row.done) return row.done;
+        await onUpdate(row);
+      }
+      if (done) throw Error("Connection interrupted. Please retry.");
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
 }

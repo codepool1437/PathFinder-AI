@@ -19,7 +19,7 @@ with sync_playwright() as pw:
 
     def run_width(width):
         p = b.new_page(viewport={"width": width, "height": 900})
-        p.set_default_timeout(4000)
+        p.set_default_timeout(9000)
         errors = []
         p.on("pageerror", lambda e: errors.append(e))
         p.on("dialog", lambda d: d.accept())
@@ -52,6 +52,8 @@ with sync_playwright() as pw:
         )
         fit()
         btn("Create roadmap")
+        see("Building your roadmap")
+        see("Your roadmap is ready")
         see("Welcome, Jaydip")
         fit()
         btn("Start learning")

@@ -198,6 +198,13 @@ function App() {
       {full && (
         <>
           <p>{p.summary}</p>
+          <div className="metrics">
+            <span>
+              {p.steps.reduce((sum, x) => sum + x.hours, 0)} hours total
+            </span>
+            <span>{j.profile.hours} hours/week available</span>
+            <span>{p.steps[3].end} weeks</span>
+          </div>
           <div className="meter">
             <i style={{ width: percent + "%" }} />
           </div>
@@ -409,7 +416,7 @@ function App() {
             New roadmap
           </button>
         </header>
-        <main>
+        <main key={tab + "-" + j.id} className={tab === 3 ? "advisorPage" : ""}>
           {err && (
             <p role="alert">
               {err}
@@ -518,7 +525,10 @@ function App() {
             <>
               <div className="row wrap">
                 <h1>{p.role}</h1>
-                <div className="actions">
+                <div className="actions wrap">
+                  <button className="btn soft" onClick={() => revise()}>
+                    {sample ? "Personalize" : "Edit as new plan"}
+                  </button>
                   <button className="btn soft" onClick={() => calendar(j)}>
                     <Download />
                     Calendar
@@ -535,9 +545,7 @@ function App() {
                 up to a full week at {j.profile.hours} hours per week.
               </p>
               {!!p.sources.length && (
-                <p>
-                  Reference passages provided to AI · {p.sources.join(", ")}
-                </p>
+                <p>Study references · {p.sources.join(", ")}</p>
               )}
               <button className="text" onClick={() => go(4)}>
                 Open study resources <ArrowRight />
@@ -617,6 +625,7 @@ function App() {
               j={j}
               docs={space.docs}
               next={next}
+              available={!!online?.ai}
               sync={space.sync && !!online?.history}
               update={(messages) => patch({ messages })}
             />
@@ -689,8 +698,8 @@ function App() {
                       checked={space.sync}
                       onChange={() => save({ ...space, sync: !space.sync })}
                     />
-                    Cache recent chat with Upstash for 24 hours on personal
-                    plans
+                    Cache recent chat with Upstash for 24 hours, including demo
+                    conversations
                   </label>
                 )}
                 <button className="text" onClick={check}>
@@ -714,6 +723,7 @@ function App() {
                       )
                     ) {
                       localStorage.removeItem(key);
+                      localStorage.removeItem(key + ":demo-chat");
                       save(initial);
                       go(0);
                     }

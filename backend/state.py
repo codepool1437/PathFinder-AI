@@ -31,3 +31,5 @@ class ParsedCVInfo(BaseModel):
         description="Industries they have worked in or are targeting. Leave empty if missing.",
         default="",
     )
+    projects: str = ""
+    certifications: str = ""
